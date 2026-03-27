@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Product &amp; Solution Security — PSS Activities</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --white: #ffffff;
+      --gray-50:  #F8FAFC;
+      --gray-100: #F1F5F9;
+      --gray-200: #E2E8F0;
+      --gray-400: #94A3B8;
+      --gray-500: #64748B;
+      --gray-700: #334155;
+      --gray-900: #0F172A;
+      --blue-600: #2563EB;
+      --radius: 14px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md: 0 4px 16px rgba(0,0,0,.07), 0 2px 6px rgba(0,0,0,.05);
+      --shadow-lg: 0 12px 32px rgba(0,0,0,.10), 0 4px 12px rgba(0,0,0,.06);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+      background: linear-gradient(160deg, #EFF6FF 0%, #F8FAFC 45%, #F0FDF4 100%);
+      color: var(--gray-900);
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* PAGE HEADER */
+    .page-header {
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A5F 55%, #0F2340 100%);
+      padding: 48px 40px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .page-header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 80% at 80% 50%, rgba(34,211,238,.08) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 60% at 20% 80%, rgba(99,102,241,.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .page-header-inner { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+    .page-pretitle {
+      font-size: 11px; font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase; color: #22D3EE; margin-bottom: 10px;
+    }
+    .page-title {
+      font-size: 32px; font-weight: 700; color: #F0F8FF;
+      line-height: 1.2; margin-bottom: 10px;
+    }
+    .page-subtitle {
+      font-size: 15px; color: #94A3B8; max-width: 640px; line-height: 1.65;
+    }
+    .page-badges { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+    .page-badge {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px; padding: 5px 14px;
+      font-size: 12px; font-weight: 500; color: #CBD5E1;
+    }
+
+    /* STICKY NAV */
+    .nav-strip {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 12px 40px;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-label {
+      font-size: 11px; font-weight: 600; color: var(--gray-500);
+      text-transform: uppercase; letter-spacing: .08em; margin-right: 6px;
+    }
+    .nav-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: #fff;
+      text-decoration: none;
+      transition: transform .18s, box-shadow .18s;
+    }
+    .nav-dot:hover { transform: scale(1.18); box-shadow: 0 4px 12px rgba(0,0,0,.22); }
+
+    /* MAIN */
+    .main { max-width: 1200px; margin: 0 auto; padding: 36px 20px 0; }
+
+    /* ACTIVITY CARD */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-200);
+      border-left: 5px solid var(--accent);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 20px;
+      overflow: hidden;
+      transition: box-shadow .25s, transform .2s;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+
+    /* Card header */
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 15px 20px 13px;
+      background: var(--accent-bg);
+      border-bottom: 1px solid var(--gray-200);
+      gap: 12px; flex-wrap: wrap;
+    }
+    .card-head-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .card-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-icon { font-size: 18px; flex-shrink: 0; }
+    .card-name {
+      font-size: 16px; font-weight: 700; color: var(--gray-900);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .card-mile {
+      background: var(--accent); color: #fff;
+      font-size: 11px; font-weight: 600;
+      padding: 5px 13px; border-radius: 999px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* Card 3-column body */
+    .card-body {
+      display: grid;
+      grid-template-columns: 1fr 1px 0.65fr 1px 0.52fr;
+    }
+    .col-divider { background: var(--gray-200); }
+    .col {
+      padding: 18px 20px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .col-lbl {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 10px; font-weight: 700; letter-spacing: .09em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .col-lbl svg { flex-shrink: 0; color: var(--accent); }
+    .col-text {
+      font-size: 13px; line-height: 1.65; color: var(--gray-700);
+    }
+    .col-text ul  { padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+    .col-text li  { line-height: 1.55; }
+    .col-text ul ul { margin-top: 3px; }
+    .col-text strong { color: var(--gray-900); font-weight: 600; }
+    .col-text p  { margin-bottom: 4px; }
+
+    .evid-box {
+      font-size: 13px; color: var(--gray-700); line-height: 1.55;
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 9px 13px;
+    }
+    .ref-lbl { margin-top: 10px; }
+    .ref-link {
+      font-size: 13px; color: var(--blue-600);
+      text-decoration: none; line-height: 1.5;
+      word-break: break-word;
+    }
+    .ref-link::after { content: ' ↗'; font-size: 11px; opacity: .7; }
+    .ref-link:hover  { text-decoration: underline; color: #1D4ED8; }
+
+    /* FOOTER */
+    .page-footer {
+      max-width: 1200px; margin: 40px auto 0;
+      padding: 24px 20px 0;
+      border-top: 1px solid var(--gray-200);
+      text-align: center;
+      font-size: 12px; color: var(--gray-400);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 860px) {
+      .card-body { grid-template-columns: 1fr; }
+      .col-divider { height: 1px; width: auto; }
+      .card-name { white-space: normal; }
+      .page-header { padding: 32px 20px 28px; }
+      .nav-strip { padding: 10px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- PAGE HEADER -->
+<header class="page-header">
+  <div class="page-header-inner">
+    <p class="page-pretitle">Siemens Mobility · Product &amp; Solution Security</p>
+    <h1 class="page-title">PSS Activities — Complete Reference</h1>
+    <p class="page-subtitle">All ten PSS activities with tasks, responsibilities, prerequisites, evidences and referenced guides — for use during product development projects.</p>
+    <div class="page-badges">
+      <span class="page-badge">10 Activities</span>
+      <span class="page-badge">M20 → M60</span>
+      <span class="page-badge">CRA Aligned</span>
+      <span class="page-badge">Internal Reference</span>
+    </div>
+  </div>
+</header>
+
+<!-- STICKY NAV -->
+<nav class="nav-strip">
+  <span class="nav-label">Jump to</span>
+  <a class="nav-dot" href="#a1"  style="background:#0891B2" title="PSS Classification">1</a>
+  <a class="nav-dot" href="#a2"  style="background:#16A34A" title="Security Plan">2</a>
+  <a class="nav-dot" href="#a3"  style="background:#0369A1" title="TRA">3</a>
+  <a class="nav-dot" href="#a4"  style="background:#7C3AED" title="PSS Requirements">4</a>
+  <a class="nav-dot" href="#a5"  style="background:#2563EB" title="PRA">5</a>
+  <a class="nav-dot" href="#a6"  style="background:#6366F1" title="Architecture &amp; Design">6</a>
+  <a class="nav-dot" href="#a7"  style="background:#DB2777" title="Vulnerability Management">7</a>
+  <a class="nav-dot" href="#a8"  style="background:#059669" title="Supplier Qualification">8</a>
+  <a class="nav-dot" href="#a9"  style="background:#D97706" title="Security Testing">9</a>
+  <a class="nav-dot" href="#a10" style="background:#BE185D" title="Archiving &amp; Assurance">10</a>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- CARD 1 -->
+  <article id="a1" class="card" style="--accent:#0891B2; --accent-bg:#ECFEFF;">
+    <div class="card-head">
+      <div class="card-head-left">
+        <span class="card-num">1</span>
+        <span class="card-icon">🔍</span>
+        <h2 class="card-name">PSS Classification</h2>
+      </div>
+      <span class="card-mile">Milestone M20</span>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Tasks &amp; Responsibilities
+        </div>
+        <div class="col-text">
+          The PSS Classification defines the project class (Low, Medium, High, or Very High) to tailor the PSS activities for the product development project.
+          <br><br>
+          <strong>Author / Activity:</strong> Product Lifecycle Manager (PLM) together with PSSE shall complete the PSS classification activity.<br>
+          <strong>Approver:</strong> Product &amp; Solution Security Officer (PSSO)<br>
+          <strong>Reviewer:</strong> Product and Solution Security Expert (PSSE)
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Expected Prerequisites
+        </div>
+        <div class="col-text">
+          <ul>
+            <li>User Requirements Specification</li>
+            <li>Internal Bid</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Evidences &amp; Artifacts
+        </div>
+        <div class="evid-box">PSS Classification document</div>
+        <div class="col-lbl ref-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          Reference
+        </div>
+        <a class="ref-link" href="https://guide.siemens.com/stages/" target="_blank">PSS Classification GUIDE</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- CARD 2 -->
+  <article id="a2" class="card" style="--accent:#16A34A; --accent-bg:#F0FDF4;">
+    <div class="card-head">
+      <div class="card-head-left">
+        <span class="card-num">2</span>
+        <span class="card-icon">📋</span>
+        <h2 class="card-name">Security Plan</h2>
+      </div>
+      <span class="card-mile">Milestone M25</span>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Tasks &amp; Responsibilities
+        </div>
+        <div class="col-text">
+          The security plan identifies the security-related activities that will be conducted during the development project and highlights any specific PSS considerations that need to be addressed.
+          <br><br>
+          <strong>Author / Activity:</strong> PSSE shall create the security plan according to the security activities applicable for individual projects.<br>
+          <strong>Approver:</strong> PSSO<br>
+          <strong>Reviewer:</strong> Project Manager (PM), Architect (optional)
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Expected Prerequisites
+        </div>
+        <div class="col-text">
+          <ul>
+            <li>User and System Requirements Specification</li>
+            <li>PSS Classification</li>
+            <li>For Final security plan document PSSE needs:
+              <ul>
+                <li>Required components, interfaces, supplier name, code-scanning tools</li>
+                <li>PSS document storage and DocSur references</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Evidences &amp; Artifacts
+        </div>
+        <div class="evid-box">Security plan document</div>
+        <div class="col-lbl ref-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          Reference
+        </div>
+        <a class="ref-link" href="https://guide.siemens.com/stages/" target="_blank">Security Plan GUIDE</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- CARD 3 -->
+  <article id="a3" class="card" style="--accent:#0369A1; --accent-bg:#F0F9FF;">
+    <div class="card-head">
+      <div class="card-head-left">
+        <span class="card-num">3</span>
+        <span class="card-icon">⚠️</span>
+        <h2 class="card-name">Threat and Risk Analysis (TRA)</h2>
+      </div>
+      <span class="card-mile">Initial: M50 &nbsp;|&nbsp; Final &amp; Release: M60</span>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Tasks &amp; Responsibilities
+        </div>
+        <div class="col-text">
+          TRA is a Siemens-standardized security risk analysis method applied during product development and engineering, serving as the foundation for PSS risk management. It identifies and analyzes security threats to prioritize risks, enabling selection and implementation of suitable security measures, ensuring transparent and traceable risk treatment.
+          <br><br>
+          <strong>Author:</strong> PSSE. PSSE will conduct TRA workshops (Initial and Final) with the participation of PM, Architect, PSSO, TRA Moderator, and RAMS Manager.<br>
+          <strong>Approver:</strong> PSSO<br>
+          <strong>Reviewer:</strong> Architect, Project Manager (PM), RAMS Manager
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Expected Prerequisites
+        </div>
+        <div class="col-text">
+          <ul>
+            <li>System Architecture Specification</li>
+            <li>Data Flow Diagram (DFD) Level 2 or Level 3</li>
+            <li>Vulnerability Monitoring Report</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Evidences &amp; Artifacts
+        </div>
+        <div class="evid-box">Threat and Risk Analysis in S-TRA</div>
+        <div class="col-lbl ref-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          Reference
+        </div>
+        <a class="ref-link" href="https://guide.siemens.com/stages/" target="_blank">TRA GUIDE</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- CARD 4 -->
+  <article id="a4" class="card" style="--accent:#7C3AED; --accent-bg:#F5F3FF;">
+    <div class="card-head">
+      <div class="card-head-left">
+        <span class="card-num">4</span>
+        <span class="card-icon">📌</span>
+        <h2 class="card-name">PSS Requirements Management</h2>
+      </div>
+      <span class="card-mile">Analysis: M50 &nbsp;|&nbsp; Testing &amp; Validation: M60</span>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Tasks &amp; Responsibilities
+        </div>
+        <div class="col-text">
+          Security requirements are considered in the architecture and design of products or solutions, taking into account regulatory, customer, market, normative, and SMO-specific requirements. The integration of PSS requirements is included as part of requirements management within each project.
+          <br><br>
+          <strong>Author:</strong> Architect<br>
+          <strong>Analysis:</strong> PSSE analyzes proof of fulfillment through SRS review, test cases, and test reports.<br>
+          <strong>Security Requirements Test Case Preparation &amp; Execution:</strong> Product Testing Team with PSSE support.<br>
+          <strong>Validation:</strong> PSSE
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Expected Prerequisites
+        </div>
+        <div class="col-text">
+          <p>Security requirements can be derived from:</p>
+          <ul>
+            <li>User requirements</li>
+            <li>Regulatory and policy requirements</li>
+            <li>Industry standards and best practices</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Evidences &amp; Artifacts
+        </div>
+        <div class="evid-box">System and Software Requirements Specification, Test Specification and Test Report</div>
+        <div class="col-lbl ref-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          Reference
+        </div>
+        <a class="ref-link" href="https://wiki.siemens.com/spaces/PSS/pages/478774267/Security+Requirements" target="_blank">PSS Requirements Management — PSS Wiki</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- CARD 5 -->
+  <article id="a5" class="card" style="--accent:#2563EB; --accent-bg:#EFF6FF;">
+    <div class="card-head">
+      <div class="card-head-left">
+        <span class="card-num">5</span>
+        <span class="card-icon">🛡️</span>
+        <h2 class="card-name">PRA: Protection Requirements Assessment</h2>
+      </div>
+      <span class="card-mile">SY10 / M30</span>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Tasks &amp; Responsibilities
+        </div>
+        <div class="col-text">
+          The protection concept, based on the business impact analysis, is completed and approved. Identified deficiencies are discussed and potential measures planned (ACP process — Step C+D).
+          <br><br>
+          <strong>Author:</strong> PSSE and PM with the help of ACP Coordinator.<br>
+          <strong>Reviewer:</strong> PM and PSSO<br>
+          <strong>Approver:</strong> PSSO
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Expected Prerequisites
+        </div>
+        <div class="col-text">
+          <ul>
+            <li>PRA Process documentation</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Evidences &amp; Artifacts
+        </div>
+        <div class="evid-box">—</div>
+        <div class="col-lbl ref-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          Reference
+        </div>
+        <a class="ref-link" href="https://wiki.siemens.com/pages/viewpage.action?spaceKey=en&title=The+ACP+Process" target="_blank">ACP Process</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- CARD 6 -->
+  <article id="a6" class="card" style="--accent:#6366F1; --accent-bg:#EEF2FF;">
+    <div class="card-head">
+      <div class="card-head-left">
+        <span class="card-num">6</span>
+        <span class="card-icon">🏗️</span>
+        <h2 class="card-name">PSS Architecture &amp; Design Implementation</h2>
+      </div>
+      <span class="card-mile">Milestone M50</span>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Tasks &amp; Responsibilities
+        </div>
+        <div class="col-text">
+          During this process, PSSE will support the architect in ensuring the secure design of software components, systems, and solutions throughout the product development lifecycle.
+          <br><br>
+          <strong>Author:</strong> Architect<br>
+          <strong>Reviewer:</strong> PSSE
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Expected Prerequisites
+        </div>
+        <div class="col-text">
+          <ul>
+            <li>System / Software Architecture Specification</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Evidences &amp; Artifacts
+        </div>
+        <div class="evid-box">System and Software Architecture Specification</div>
+        <div class="col-lbl ref-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          Reference
+        </div>
+        <a class="ref-link" href="https://wiki.siemens.com/spaces/PSSKB/pages/476433104/Security+Architecture+and+Design+Guidelines" target="_blank">Secure Architecture and Design Guideline</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- CARD 7 -->
+  <article id="a7" class="card" style="--accent:#DB2777; --accent-bg:#FDF2F8;">
+    <div class="card-head">
+      <div class="card-head-left">
+        <span class="card-num">7</span>
+        <span class="card-icon">🔒</span>
+        <h2 class="card-name">Vulnerability Management</h2>
+      </div>
+      <span class="card-mile">M25 – M60 &nbsp;(continuous)</span>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Tasks &amp; Responsibilities
+        </div>
+        <div class="col-text">
+          Vulnerability management is a continuous process for identifying, assessing, and addressing vulnerabilities that could expose products, solutions, and services to security breaches.
+          <br><br>
+          <strong>SBOM Creation and Clearance using SCPOne:</strong> Project team<br>
+          <strong>SBOM Transfer to SVM:</strong> OSS Clearance Team<br>
+          <strong>Vulnerability Analysis &amp; Evaluation:</strong> PSSE along with project team<br>
+          <strong>Patch Management Process:</strong> SMO Team
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Expected Prerequisites
+        </div>
+        <div class="col-text">
+          <ul>
+            <li>SBOM and OSS Clearance completion</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Evidences &amp; Artifacts
+        </div>
+        <div class="evid-box">VMS Vulnerability Evaluation<br>SCPOne Clearing Report</div>
+        <div class="col-lbl ref-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          Reference
+        </div>
+        <a class="ref-link" href="https://guide.siemens.com/stages/" target="_blank">Vulnerability Management GUIDE</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- CARD 8 -->
+  <article id="a8" class="card" style="--accent:#059669; --accent-bg:#ECFDF5;">
+    <div class="card-head">
+      <div class="card-head-left">
+        <span class="card-num">8</span>
+        <span class="card-icon">🤝</span>
+        <h2 class="card-name">PSS Supplier Qualification</h2>
+      </div>
+      <span class="card-mile">Milestone M25</span>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Tasks &amp; Responsibilities
+        </div>
+        <div class="col-text">
+          For any vendor, supplier, or contractor contributing parts to the system, PLM and/or PSSO shall provide the PSS supplier selection questionnaire and evaluate the results.
+          <br><br>
+          <strong>Identification of Supplier for relevant components:</strong> Project Manager / PLM / PO<br>
+          <strong>PSS Supplier Evaluation:</strong> PSSO / PSSE
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Expected Prerequisites
+        </div>
+        <div class="col-text">
+          <p>Evaluation covers PSS-relevant components:</p>
+          <ul>
+            <li>Digital elements</li>
+            <li>COTS hardware/software</li>
+            <li>Open Source Software (OSS)</li>
+            <li>Proprietary components</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Evidences &amp; Artifacts
+        </div>
+        <div class="evid-box">PSS Supplier Questionnaire</div>
+        <div class="col-lbl ref-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          Reference
+        </div>
+        <a class="ref-link" href="https://guide.siemens.com/stages/" target="_blank">PSS Supplier Qualification and Evaluation GUIDE</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- CARD 9 -->
+  <article id="a9" class="card" style="--accent:#D97706; --accent-bg:#FFFBEB;">
+    <div class="card-head">
+      <div class="card-head-left">
+        <span class="card-num">9</span>
+        <span class="card-icon">🧪</span>
+        <h2 class="card-name">Security Testing for Verification and Validation</h2>
+      </div>
+      <span class="card-mile">Milestone M60</span>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Tasks &amp; Responsibilities
+        </div>
+        <div class="col-text">
+          Security testing ensures that products meet their specified security requirements and demonstrate fulfillment of security expectations. It also verifies that products are securely configured and ready for use in their intended operational environment.
+          <br><br>
+          <strong>Security Test and Reporting:</strong> PSSE conducts security testing and prepares a vulnerability test report. PSSE also defines and leads the Penetration Test scope in collaboration with the security testing team.<br>
+          <strong>Support:</strong> Architect and Testing Team required during V&amp;V.
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Expected Prerequisites
+        </div>
+        <div class="col-text">
+          <ul>
+            <li>The test system should be identical to the production environment.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Evidences &amp; Artifacts
+        </div>
+        <div class="evid-box">Vulnerability Test Report<br>Penetration Test Report</div>
+        <div class="col-lbl ref-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          Reference
+        </div>
+        <a class="ref-link" href="https://wiki.siemens.com/spaces/PSS/pages/478774264/Security+Testing" target="_blank">Security Testing — PSS Guide — Wikisphere</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- CARD 10 -->
+  <article id="a10" class="card" style="--accent:#BE185D; --accent-bg:#FDF2F8;">
+    <div class="card-head">
+      <div class="card-head-left">
+        <span class="card-num">10</span>
+        <span class="card-icon">📦</span>
+        <h2 class="card-name">Archiving of PSS Information and PSS Assurance</h2>
+      </div>
+      <span class="card-mile">Milestone M60</span>
+    </div>
+    <div class="card-body">
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          Tasks &amp; Responsibilities
+        </div>
+        <div class="col-text">
+          PSSE archives PSS-related documents and artifacts according to the SMO standardized archiving procedure (Cybersecurity Instruction 127_IN_7).
+          <br><br>
+          <strong>Archiving of Security Artifacts:</strong> PSSE and QM
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Expected Prerequisites
+        </div>
+        <div class="col-text">
+          <ul>
+            <li>Availability of all above PSS documents</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-divider"></div>
+      <div class="col">
+        <div class="col-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Evidences &amp; Artifacts
+        </div>
+        <div class="evid-box">PSS Archive</div>
+        <div class="col-lbl ref-lbl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          Reference
+        </div>
+        <a class="ref-link" href="https://soc.siemens.cloud/c/kz4bcl" target="_blank">SMO Cybersecurity Instruction 127_IN_7</a>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<footer class="page-footer">
+  Product &amp; Solution Security (PSS) &nbsp;·&nbsp; Siemens Mobility &nbsp;·&nbsp; Internal Reference &nbsp;·&nbsp; March 2026
+</footer>
+
+</body>
+</html>
